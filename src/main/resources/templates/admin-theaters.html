@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theater Management | MTS Movies Admin</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background:#f5f7fa; }
+
+        .card {
+            background:white;
+            border-radius:16px;
+            padding:22px;
+            border:1px solid #e8e8e8;
+            box-shadow:0 6px 20px rgba(0,0,0,0.05);
+            transition:.25s;
+        }
+        .card:hover { transform:translateY(-4px); box-shadow:0 10px 26px rgba(0,0,0,0.08); }
+
+        .form-input {
+            width:100%;
+            background:white;
+            padding:12px;
+            border-radius:10px;
+            border:1px solid #d8d8d8;
+            transition:.2s;
+        }
+        .form-input:focus {
+            border-color:#0286ff;
+            box-shadow:0 0 0 2px rgba(2,134,255,0.18);
+            outline:none;
+        }
+
+        .btn-primary {
+            background:#0286ff;
+            color:white;
+            padding:10px 18px;
+            border-radius:10px;
+            font-weight:600;
+            transition:.25s;
+        }
+        .btn-primary:hover { background:#006ed1; }
+    </style>
+</head>
+
+<body>
+
+<header class="bg-white shadow-sm border-b sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <h1 class="text-2xl font-bold text-[#0286ff]">Theater Management</h1>
+
+        <nav class="flex space-x-6 text-sm font-semibold text-gray-600">
+            <a th:href="@{/admin/dashboard}" class="hover:text-[#0286ff]">Dashboard</a>
+            <a th:href="@{/admin/movies}" class="hover:text-[#0286ff]">Movies</a>
+            <a th:href="@{/admin/theaters}" class="text-[#0286ff] border-b-2 border-blue-500 pb-1">Theaters</a>
+            <a th:href="@{/admin/showtimes}" class="hover:text-[#0286ff]">Showtimes</a>
+        </nav>
+
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-8">
+
+    <!-- SUCCESS / ERROR -->
+    <div th:if="${param.success}" class="p-4 mb-6 bg-green-50 border border-green-300 rounded-xl text-green-700">
+        <p th:text="${param.success}"></p>
+    </div>
+
+    <div th:if="${param.error}" class="p-4 mb-6 bg-red-50 border border-red-300 rounded-xl text-red-700">
+        <p th:text="${param.error}"></p>
+    </div>
+
+    <!-- ADD THEATER -->
+    <div class="card mb-10">
+        <h2 class="text-lg font-semibold text-[#0286ff] mb-3">Add New Theater</h2>
+
+        <form th:action="@{/admin/theaters}" method="post" class="grid grid-cols-1 gap-6">
+
+            <div>
+                <label class="text-sm font-medium text-gray-700">Theater Name *</label>
+                <input type="text" name="name" class="form-input" placeholder="Enter theater name" required>
+            </div>
+
+            <div>
+                <label class="text-sm font-medium text-gray-700">Location *</label>
+                <input type="text" name="location" class="form-input" placeholder="Enter location" required>
+            </div>
+
+            <div class="flex justify-end">
+                <button class="btn-primary">Add Theater</button>
+            </div>
+
+        </form>
+    </div>
+
+
+    <!-- THEATER LIST -->
+    <div class="card">
+
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold text-[#0286ff]">All Theaters</h2>
+            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm" 
+                  th:text="${'Total: ' + #lists.size(theaters)}"></span>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(theaters)}" class="overflow-x-auto border rounded-lg">
+
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-100 text-gray-700 text-xs uppercase tracking-wide">
+                    <tr>
+                        <th class="px-6 py-3 text-left">Theater</th>
+                        <th class="px-6 py-3 text-left">Location</th>
+                        <th class="px-6 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody class="bg-white divide-y divide-gray-200">
+
+                    <tr th:each="t : ${theaters}" class="hover:bg-gray-50">
+
+                        <td class="px-6 py-4 text-sm font-medium" th:text="${t.name}"></td>
+
+                        <td class="px-6 py-4 text-sm text-gray-800" th:text="${t.location}"></td>
+
+                        <td class="px-6 py-4 text-right space-x-6">
+
+                            <!-- EDIT BUTTON -->
+                            <a th:href="@{'/admin/theaters/edit/' + ${t.id}}"
+                               class="text-blue-600 font-semibold hover:underline">
+                                Edit
+                            </a>
+
+                            <!-- DELETE BUTTON -->
+                            <a th:href="@{'/admin/theaters/delete/' + ${t.id}}"
+                               onclick="return confirm('Delete this theater?')"
+                               class="text-red-600 font-semibold hover:underline">
+                                Delete
+                            </a>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        <div th:if="${#lists.isEmpty(theaters)}" class="text-center py-10 text-gray-500">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">No theaters</h3>
+            <p class="mt-1 text-sm text-gray-500">Start by adding a new theater.</p>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

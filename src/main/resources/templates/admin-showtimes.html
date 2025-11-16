@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Showtime Management | MTS Movies Admin</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            transition: .25s;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 26px rgba(0,0,0,0.08); }
+
+        .form-input {
+            width: 100%;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #d8d8d8;
+            transition: .2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0286ff;
+            box-shadow: 0 0 0 2px rgba(2,134,255,0.18);
+        }
+
+        .text-primary { color: #0286ff; }
+        .btn-primary {
+            background: #0286ff;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: .25s;
+        }
+        .btn-primary:hover { background: #006ed1; }
+    </style>
+</head>
+
+
+<body>
+
+<!-- HEADER -->
+<header class="bg-white shadow-sm border-b sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <h1 class="text-2xl font-bold text-primary">Showtime Management</h1>
+
+        <nav class="flex space-x-6 text-sm font-semibold text-gray-600">
+            <a th:href="@{/admin/dashboard}" class="hover:text-primary">Dashboard</a>
+            <a th:href="@{/admin/movies}" class="hover:text-primary">Movies</a>
+            <a th:href="@{/admin/theaters}" class="hover:text-primary">Theaters</a>
+            <a th:href="@{/admin/showtimes}" class="text-primary border-b-2 border-blue-500 pb-1">Showtimes</a>
+        </nav>
+
+    </div>
+</header>
+
+
+
+<!-- MAIN CONTENT -->
+<main class="max-w-7xl mx-auto px-6 py-8">
+
+
+    <!-- SUCCESS / ERROR -->
+    <div th:if="${success}" class="p-4 mb-6 bg-green-50 border border-green-300 rounded-xl text-green-700">
+        <p th:text="${success}"></p>
+    </div>
+
+    <div th:if="${error}" class="p-4 mb-6 bg-red-50 border border-red-300 rounded-xl text-red-700">
+        <p th:text="${error}"></p>
+    </div>
+
+
+
+    <!-- FILTER + ADD SHOWTIME -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+
+        <!-- FILTERS -->
+        <div class="card md:col-span-2">
+            <h2 class="text-lg font-semibold text-primary mb-3">Filter Showtimes</h2>
+
+            <form th:action="@{/admin/showtimes}" method="get" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <div>
+                    <label class="text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" name="date" class="form-input"
+                           th:value="${#temporals.format(today, 'yyyy-MM-dd')}">
+                </div>
+
+                <div>
+                    <label class="text-sm font-medium text-gray-700">Movie</label>
+                    <select name="movieId" class="form-input">
+                        <option value="">All Movies</option>
+                        <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"></option>
+                    </select>
+                </div>
+
+                <div class="flex items-end">
+                    <button class="btn-primary w-full">Filter</button>
+                </div>
+
+            </form>
+
+            <a th:href="@{/admin/showtimes}" class="text-sm mt-3 inline-block text-gray-600 hover:text-primary">Clear Filters</a>
+        </div>
+
+
+        <!-- ADD BUTTON -->
+        <div class="card flex items-center justify-center">
+            <a th:href="@{/admin/showtimes/new}" class="btn-primary text-center w-full text-lg py-3">
+                ➕ Add Showtime
+            </a>
+        </div>
+
+    </div>
+
+
+
+    <!-- SHOWTIMES TABLE -->
+    <div class="card">
+
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-semibold text-primary">Current Showtimes</h2>
+            <span class="px-3 py-1 bg-gray-100 rounded-full text-gray-700 text-sm font-medium"
+                  th:text="'Total: ' + ${showtimes != null ? showtimes.size() : 0}"></span>
+        </div>
+
+
+        <div th:if="${showtimes != null and !showtimes.empty}">
+            <div class="overflow-x-auto border rounded-lg">
+                <table class="min-w-full divide-y divide-gray-200">
+
+                    <thead class="bg-gray-100 text-gray-700 text-xs uppercase tracking-wide">
+                        <tr>
+                            <th class="px-6 py-3 text-left">Movie</th>
+                            <th class="px-6 py-3 text-left">Date</th>
+                            <th class="px-6 py-3 text-left">Time</th>
+                            <th class="px-6 py-3 text-left">Theater</th>
+                            <th class="px-6 py-3 text-left">Seats</th>
+                            <th class="px-6 py-3 text-left">Price</th>
+                            <th class="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody class="bg-white divide-y divide-gray-200">
+
+                        <tr th:each="s : ${showtimes}" class="hover:bg-gray-50">
+
+                            <td class="px-6 py-4">
+                                <p class="font-medium" th:text="${s.movie.title}"></p>
+                                <p class="text-xs text-gray-500" th:text="${s.movie.genre}"></p>
+                            </td>
+
+                            <td class="px-6 py-4" th:text="${#temporals.format(s.date, 'MMM dd, yyyy')}"></td>
+                            <td class="px-6 py-4" th:text="${s.time}"></td>
+
+                            <td class="px-6 py-4" th:text="${s.theater.name}"></td>
+
+                            <td class="px-6 py-4">
+                                <span th:classappend="${s.availableSeats < 20} ? 'text-red-600' : 'text-green-600'"
+                                      th:text="${s.availableSeats + ' seats'}"></span>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium"
+                                      th:text="'₹' + ${s.price}"></span>
+                            </td>
+
+                            <td class="px-6 py-4 text-right space-x-4 text-sm font-medium">
+                                <a th:href="@{/admin/showtimes/edit/{id}(id=${s.id})}"
+                                   class="text-primary hover:underline">Edit</a>
+
+                                <a th:href="@{/admin/showtimes/delete/{id}(id=${s.id})}"
+                                   onclick="return confirm('Delete this showtime?')"
+                                   class="text-red-600 hover:underline">Delete</a>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+
+        <div th:if="${showtimes == null or showtimes.empty}" class="text-center py-10 text-gray-500">
+            <h3 class="text-lg font-medium">No showtimes found</h3>
+            <a th:href="@{/admin/showtimes/new}" class="btn-primary mt-3 inline-block">Add Showtime</a>
+        </div>
+
+    </div>
+
+
+
+    <!-- STATS -->
+    <div class="grid md:grid-cols-4 gap-6 mt-10">
+
+        <div class="card text-center">
+            <p class="text-gray-600 text-sm">Total Showtimes</p>
+            <h2 class="text-2xl font-bold text-primary"
+                th:text="${showtimes != null ? showtimes.size() : 0}"></h2>
+        </div>
+
+        <div class="card text-center">
+            <p class="text-gray-600 text-sm">Active Movies</p>
+            <h2 class="text-2xl font-bold text-primary"
+                th:text="${movies != null ? movies.size() : 0}"></h2>
+        </div>
+
+        <div class="card text-center">
+            <p class="text-gray-600 text-sm">Theaters Available</p>
+            <h2 class="text-2xl font-bold text-primary"
+                th:text="${theaters != null ? theaters.size() : 0}"></h2>
+        </div>
+
+        <div class="card text-center">
+            <p class="text-gray-600 text-sm">Today</p>
+            <h2 class="text-2xl font-bold text-primary"
+                th:text="${#temporals.format(today, 'MMM dd')}"></h2>
+        </div>
+
+    </div>
+
+</main>
+
+
+</body>
+</html>
